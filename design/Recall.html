@@ -1,0 +1,1555 @@
+<!-- This file is the canonical design reference. Do not edit without updating AGENTS.md expectations. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Recall — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,500;8..60,600;8..60,700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root[data-palette="paper"] {
+  --bg: #F4EFE6;
+  --bg-2: #EBE5D9;
+  --rule: #2a26204d;
+  --rule-soft: #2a262022;
+  --fg: #1c1a16;
+  --fg-2: #5a5347;
+  --fg-3: #8a826f;
+  --accent: #b14d2a;
+  --accent-soft: #b14d2a18;
+  --pass: #4f6f3a;
+  --fail: #b14d2a;
+  --warn: #a07a1f;
+}
+:root[data-palette="frost"] {
+  --bg: #FAFAF7;
+  --bg-2: #F1F1ED;
+  --rule: #0a0a0a4d;
+  --rule-soft: #0a0a0a1c;
+  --fg: #0a0a0a;
+  --fg-2: #4a4a4a;
+  --fg-3: #8a8a8a;
+  --accent: #2a5fbf;
+  --accent-soft: #2a5fbf14;
+  --pass: #1f6f4f;
+  --fail: #b14d2a;
+  --warn: #a07a1f;
+}
+:root[data-palette="ink"] {
+  --bg: #F2F0EA;
+  --bg-2: #E7E4DB;
+  --rule: #14140f4d;
+  --rule-soft: #14140f1c;
+  --fg: #14140f;
+  --fg-2: #4a4a3f;
+  --fg-3: #87826f;
+  --accent: #2d6a4f;
+  --accent-soft: #2d6a4f14;
+  --pass: #2d6a4f;
+  --fail: #a83b1f;
+  --warn: #8a6a14;
+}
+:root[data-dark="true"][data-palette="paper"] {
+  --bg: #14110c;
+  --bg-2: #1d1914;
+  --rule: #f4efe648;
+  --rule-soft: #f4efe61c;
+  --fg: #f4efe6;
+  --fg-2: #b8b1a0;
+  --fg-3: #80796a;
+  --accent: #d97a4f;
+  --accent-soft: #d97a4f1c;
+  --pass: #94b87a;
+  --fail: #d97a4f;
+}
+:root[data-dark="true"][data-palette="frost"] {
+  --bg: #0a0a0a;
+  --bg-2: #141414;
+  --rule: #fafaf748;
+  --rule-soft: #fafaf71c;
+  --fg: #fafaf7;
+  --fg-2: #b0b0b0;
+  --fg-3: #707070;
+  --accent: #6b9eff;
+  --accent-soft: #6b9eff1c;
+  --pass: #7fc4a3;
+  --fail: #d97a4f;
+}
+:root[data-dark="true"][data-palette="ink"] {
+  --bg: #0c0e0a;
+  --bg-2: #131611;
+  --rule: #f2f0ea48;
+  --rule-soft: #f2f0ea1c;
+  --fg: #f2f0ea;
+  --fg-2: #b0aea0;
+  --fg-3: #75736a;
+  --accent: #6fbf95;
+  --accent-soft: #6fbf951c;
+  --pass: #6fbf95;
+  --fail: #d97a4f;
+}
+
+:root {
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
+  --t-display: 56px;
+  --t-h1: 38px;
+  --t-h2: 22px;
+  --t-h3: 16px;
+  --t-body: 15px;
+  --t-meta: 12px;
+  --t-micro: 11px;
+}
+:root[data-typo="terminal"] {
+  --font-serif: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Geist Mono", ui-monospace, monospace;
+}
+:root[data-typo="manuscript"] {
+  --font-sans: "Source Serif 4", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+a { color: inherit; text-decoration: none; }
+a.link { border-bottom: 1px solid var(--rule); }
+a.link:hover { border-bottom-color: var(--fg); }
+
+.mono { font-family: var(--font-mono); font-feature-settings: "zero", "ss01"; }
+.serif { font-family: var(--font-serif); }
+.muted { color: var(--fg-2); }
+.dim { color: var(--fg-3); }
+.upper { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--t-micro); font-weight: 500; }
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  color: var(--fg-2);
+  border-radius: 2px;
+  line-height: 1;
+  display: inline-block;
+}
+
+/* ─── Layout ───────────────────────────────────────────── */
+
+.page {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 56px 200px;
+}
+
+aside.toc {
+  position: sticky;
+  top: 64px;
+  align-self: start;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  line-height: 2;
+  color: var(--fg-2);
+}
+aside.toc .brand {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--fg);
+  font-weight: 500;
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+aside.toc .ver {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-3);
+  margin-bottom: 32px;
+  display: block;
+}
+aside.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: t; }
+aside.toc li { counter-increment: t; }
+aside.toc li::before { content: counter(t, decimal-leading-zero) "  "; color: var(--fg-3); }
+aside.toc a { display: inline; }
+aside.toc a:hover { color: var(--fg); }
+
+main { min-width: 0; }
+
+section { margin-bottom: 96px; scroll-margin-top: 32px; }
+section > .num {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--fg-3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 8px;
+}
+h1.section-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--t-h1);
+  letter-spacing: -0.018em;
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+.section-lede {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--fg-2);
+  line-height: 1.45;
+  max-width: 60ch;
+  margin: 0 0 32px;
+  font-style: italic;
+}
+
+h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--t-h2);
+  letter-spacing: -0.01em;
+  margin: 48px 0 16px;
+}
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--t-h3);
+  margin: 32px 0 12px;
+  color: var(--fg);
+}
+
+p { margin: 0 0 12px; max-width: 64ch; color: var(--fg); }
+p.note { color: var(--fg-2); }
+
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--rule);
+  margin: 32px 0;
+}
+hr.soft { background: var(--rule-soft); }
+hr.thick { height: 2px; background: var(--fg); margin: 48px 0; }
+
+/* ─── Hero ─────────────────────────────────────────────── */
+
+.hero { padding-top: 8px; }
+.hero .display {
+  font-family: var(--font-serif);
+  font-size: var(--t-display);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  max-width: 16ch;
+}
+.hero .display em { font-style: italic; color: var(--accent); font-weight: 300; }
+.hero .deck {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 22px;
+  color: var(--fg-2);
+  max-width: 52ch;
+  line-height: 1.4;
+  margin: 0 0 40px;
+}
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.principles > div {
+  padding: 24px 24px 24px 0;
+  border-right: 1px solid var(--rule-soft);
+}
+.principles > div:last-child { border-right: 0; padding-right: 0; }
+.principles .label {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+  margin-bottom: 12px;
+}
+.principles .body {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--fg);
+  font-weight: 400;
+}
+
+/* ─── Foundations ──────────────────────────────────────── */
+
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 16px 0 8px; }
+.swatch { font-family: var(--font-mono); font-size: var(--t-meta); }
+.swatch .chip {
+  width: 100%;
+  height: 80px;
+  border: 1px solid var(--rule-soft);
+  margin-bottom: 8px;
+}
+.swatch .name { color: var(--fg); display: block; }
+.swatch .hex { color: var(--fg-3); display: block; }
+
+.type-scale > div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  gap: 24px;
+}
+.type-scale .meta { font-family: var(--font-mono); font-size: var(--t-meta); color: var(--fg-3); }
+.type-scale .sample { color: var(--fg); }
+
+.spacing-scale {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 16px;
+  align-items: end;
+  margin: 16px 0 0;
+}
+.spacing-scale > div { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--fg-3); }
+.spacing-scale .bar { background: var(--fg); margin-bottom: 8px; height: 24px; width: 100%; }
+
+/* ─── Mock screen ─────────────────────────────────────── */
+
+.mock {
+  border: 1px solid var(--rule-soft);
+  background: var(--bg);
+  padding: 40px 48px 56px;
+  margin: 24px 0 8px;
+  font-family: var(--font-sans);
+}
+.mock + .caption {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--fg-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 4px;
+}
+.mock .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+  margin-bottom: 32px;
+  letter-spacing: 0.04em;
+}
+.mock .topbar .brand-mark {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--fg);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* paste box */
+.paste {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 36px;
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  color: var(--fg-3);
+}
+.paste .glyph { font-family: var(--font-mono); color: var(--fg-3); }
+.paste .input { flex: 1; color: var(--fg-3); }
+.paste.has-value .input { color: var(--fg); }
+.paste .hint { font-size: var(--t-meta); color: var(--fg-3); }
+
+/* group header */
+.group-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fg-3);
+  margin: 32px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.group-h .count { color: var(--fg); font-weight: 500; }
+.group-h.is-overdue .count { color: var(--fail); }
+
+/* list row (no card) */
+.row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  align-items: baseline;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.row:last-child { border-bottom: 0; }
+.row .idx { font-family: var(--font-mono); font-size: var(--t-meta); color: var(--fg-3); }
+.row .title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--fg);
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+.row .meta {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+.row .meta .sep { color: var(--fg-3); margin: 0 6px; opacity: 0.5; }
+.row .meta .src { color: var(--fg-2); }
+.row .meta .diff-easy { color: var(--pass); }
+.row .meta .diff-medium { color: var(--warn); }
+.row .meta .diff-hard { color: var(--fail); }
+.row .stage {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg);
+  text-align: right;
+  white-space: nowrap;
+}
+.row .stage .day { display: block; font-weight: 500; letter-spacing: 0.04em; }
+.row .stage .next { display: block; color: var(--fg-3); margin-top: 2px; }
+.row .open {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--rule);
+}
+.row.is-overdue .stage .next { color: var(--fail); }
+.row.is-focus { background: var(--accent-soft); margin: 0 -16px; padding: 14px 16px; }
+
+/* timeline (5-stage) */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--fg-3);
+  position: relative;
+  margin: 8px 0;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: var(--rule);
+}
+.timeline > .node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 1;
+}
+.timeline > .node .dot {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--fg-3);
+  background: var(--bg);
+  border-radius: 50%;
+  display: block;
+  margin-bottom: 6px;
+}
+.timeline > .node.done .dot { background: var(--fg); border-color: var(--fg); }
+.timeline > .node.current .dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.timeline > .node .lbl { letter-spacing: 0.06em; }
+.timeline > .node.current .lbl { color: var(--fg); }
+.timeline > .node.done .lbl { color: var(--fg-2); }
+.timeline.center > .node { align-items: center; }
+
+/* review action surface */
+.review-surface {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 2px solid var(--fg);
+}
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.review-head .lbl {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--fg-3);
+}
+.review-head .nav { font-family: var(--font-mono); font-size: var(--t-meta); color: var(--fg-3); }
+.review-head .nav .kbd { margin: 0 2px; }
+.review-title {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  margin: 4px 0 18px;
+  line-height: 1.2;
+}
+.review-meta {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-2);
+  margin-bottom: 28px;
+}
+.review-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 32px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.review-actions .btn {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  padding: 22px 24px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--fg);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  transition: background 120ms ease;
+}
+.review-actions .btn:last-child { border-right: 0; }
+.review-actions .btn:hover { background: var(--accent-soft); }
+.review-actions .btn .word {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+.review-actions .btn.fail .word { color: var(--fail); }
+.review-actions .btn.pass .word { color: var(--pass); }
+.review-actions .btn .key {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+}
+.review-actions .btn .sub {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--fg-3);
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Capture states ───────────────────────────────────── */
+
+.capture-states { display: grid; gap: 20px; }
+.cap-row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 32px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.cap-row .state {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+}
+.cap-row .body { min-width: 0; }
+.parsed-block {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  line-height: 1.85;
+  color: var(--fg-2);
+  border-left: 1px solid var(--accent);
+  padding-left: 16px;
+}
+.parsed-block .k { color: var(--fg-3); display: inline-block; width: 96px; }
+.parsed-block .v { color: var(--fg); }
+.parsed-block .v.guess { color: var(--fg-2); border-bottom: 1px dotted var(--fg-3); }
+
+/* ─── Library tree ─────────────────────────────────────── */
+
+.tree {
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  line-height: 2.05;
+  color: var(--fg);
+}
+.tree .node { white-space: nowrap; }
+.tree .branch { color: var(--fg-3); }
+.tree .name { color: var(--fg); }
+.tree .name.dim { color: var(--fg-2); }
+.tree .stat { color: var(--fg-3); margin-left: 12px; }
+.tree .mastered { color: var(--pass); }
+.tree .due { color: var(--fail); margin-left: 8px; }
+.tree .indent-1 { padding-left: 0; }
+.tree .indent-2 { padding-left: 28px; }
+.tree .indent-3 { padding-left: 56px; }
+.tree .indent-4 { padding-left: 84px; }
+.tree details { display: contents; }
+.tree summary { list-style: none; cursor: pointer; }
+.tree summary::-webkit-details-marker { display: none; }
+
+.filters {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  color: var(--fg-3);
+}
+.filters .group { display: inline-flex; gap: 8px; }
+.filters .chip {
+  border: 1px solid var(--rule);
+  padding: 3px 8px;
+  color: var(--fg-2);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+.filters .chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.filters .label { color: var(--fg-3); margin-right: 4px; }
+
+/* ─── Detail page ──────────────────────────────────────── */
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 48px;
+  align-items: start;
+}
+.detail h2.t {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  margin: 0 0 6px;
+}
+.detail .breadcrumb {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+}
+.detail dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 16px;
+  margin: 20px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.detail dt { color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--t-micro); padding-top: 3px; }
+.detail dd { margin: 0; color: var(--fg); }
+.detail .history {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  margin-top: 32px;
+}
+.detail .history .h-row {
+  display: grid;
+  grid-template-columns: 110px 60px 50px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.detail .history .pass-r { color: var(--pass); }
+.detail .history .fail-r { color: var(--fail); }
+.detail .next-up {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-3);
+  border-left: 1px solid var(--rule);
+  padding-left: 20px;
+}
+.detail .next-up .big {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--fg);
+  font-weight: 400;
+  display: block;
+  margin: 4px 0 2px;
+  letter-spacing: -0.01em;
+}
+
+/* ─── Component spec table ─────────────────────────────── */
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.spec-table th, .spec-table td {
+  text-align: left;
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+}
+.spec-table th { color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--t-micro); font-weight: 500; }
+.spec-table td.sample { font-family: var(--font-sans); color: var(--fg); }
+.spec-table td.code { color: var(--fg-2); }
+
+/* keyboard map */
+.keymap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; font-family: var(--font-mono); font-size: var(--t-meta); }
+.keymap .km-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.keymap .km-row .keys { color: var(--fg); }
+.keymap .km-row .desc { color: var(--fg-2); }
+
+/* handoff notes */
+.handoff {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  line-height: 1.7;
+  color: var(--fg-2);
+  background: var(--bg-2);
+  padding: 24px 32px;
+  border-left: 2px solid var(--accent);
+}
+.handoff h3 { font-family: var(--font-mono); font-size: var(--t-meta); text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg); margin: 16px 0 8px; }
+.handoff h3:first-child { margin-top: 0; }
+.handoff code { color: var(--fg); }
+.handoff ul { margin: 8px 0; padding-left: 18px; }
+
+/* Tweaks panel */
+.tweaks {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 280px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  z-index: 100;
+  display: none;
+}
+.tweaks.open { display: block; }
+.tweaks .tw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fg);
+}
+.tweaks .tw-close { cursor: pointer; color: var(--fg-3); border: 0; background: transparent; font-family: inherit; font-size: 14px; }
+.tweaks .tw-section { padding: 14px 16px; border-bottom: 1px solid var(--rule-soft); }
+.tweaks .tw-section:last-child { border-bottom: 0; }
+.tweaks .tw-label { color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.12em; font-size: 10px; margin-bottom: 8px; }
+.tweaks .tw-row { display: flex; gap: 6px; }
+.tweaks .tw-opt {
+  flex: 1;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--fg-2);
+  padding: 6px 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.tweaks .tw-opt.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; gap: 32px; padding: 32px 24px 160px; }
+  aside.toc { position: static; }
+  .swatches { grid-template-columns: repeat(2, 1fr); }
+  .principles { grid-template-columns: 1fr; }
+  .principles > div { border-right: 0; border-bottom: 1px solid var(--rule-soft); padding: 16px 0; }
+  .detail { grid-template-columns: 1fr; }
+  .review-actions { grid-template-columns: 1fr; }
+  .review-actions .btn { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .keymap { grid-template-columns: 1fr; }
+  .spacing-scale { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body data-screen-label="Recall Design System">
+<div class="page">
+
+<aside class="toc">
+  <div class="brand">Recall</div>
+  <span class="ver">v0.1 · design system</span>
+  <ol>
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#foundations">Foundations</a></li>
+    <li><a href="#today">Today</a></li>
+    <li><a href="#capture">Capture</a></li>
+    <li><a href="#review">Review</a></li>
+    <li><a href="#library">Library</a></li>
+    <li><a href="#detail">Detail</a></li>
+    <li><a href="#components">Components</a></li>
+    <li><a href="#keys">Keys</a></li>
+    <li><a href="#handoff">Handoff</a></li>
+  </ol>
+</aside>
+
+<main>
+
+<!-- ─── Intro ─────────────────────────────────────────── -->
+<section id="intro" class="hero">
+  <span class="num">§ 01 — Intro</span>
+  <h1 class="display">A quiet desk for <em>spaced</em> recall.</h1>
+  <p class="deck">Recall is a local-first desktop tool for tracking what you have already learned, and showing you the one thing you should review today. Five stages — 1, 3, 7, 14, 21 — and two buttons.</p>
+
+  <div class="principles">
+    <div>
+      <div class="label">PRINCIPLE 01</div>
+      <div class="body">Capture costs nothing. Paste a link, press return, never see another field.</div>
+    </div>
+    <div>
+      <div class="label">PRINCIPLE 02</div>
+      <div class="body">The home screen is a verb. <em>Today</em> answers what to do, not what exists.</div>
+    </div>
+    <div>
+      <div class="label">PRINCIPLE 03</div>
+      <div class="body">Two buttons, no rubric. <em>Passed</em> moves the curve forward. <em>Failed</em> resets it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Foundations ──────────────────────────────────── -->
+<section id="foundations">
+  <span class="num">§ 02 — Foundations</span>
+  <h1 class="section-title">Foundations</h1>
+  <p class="section-lede">Tokens, type, rhythm. Everything in the product is built from this short list. Switch palette and typography from the Tweaks panel — values flow through CSS variables.</p>
+
+  <h2>Color</h2>
+  <p class="note">A page-of-paper background, ink fore­ground, one warm accent. No fills, no shadows. Surfaces are the page itself.</p>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:var(--bg)"></div><span class="name">--bg</span><span class="hex" id="hex-bg">#F4EFE6</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--bg-2)"></div><span class="name">--bg-2</span><span class="hex" id="hex-bg2">#EBE5D9</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--fg)"></div><span class="name">--fg</span><span class="hex" id="hex-fg">#1c1a16</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--fg-2)"></div><span class="name">--fg-2</span><span class="hex" id="hex-fg2">#5a5347</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--fg-3)"></div><span class="name">--fg-3</span><span class="hex" id="hex-fg3">#8a826f</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--accent)"></div><span class="name">--accent</span><span class="hex" id="hex-accent">#b14d2a</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--pass);"></div><span class="name">--pass</span><span class="hex" id="hex-pass">#4f6f3a</span></div>
+    <div class="swatch"><div class="chip" style="background:var(--fail)"></div><span class="name">--fail</span><span class="hex" id="hex-fail">#b14d2a</span></div>
+  </div>
+
+  <h2>Typography</h2>
+  <p class="note">Three families, each with one job. Serif for the human voice, sans for the interface, mono for data and keys.</p>
+  <div class="type-scale">
+    <div><span class="meta">serif · 56 / 1.02</span><span class="sample" style="font-family:var(--font-serif); font-size:42px; line-height:1.05; letter-spacing:-0.02em;">Display — Two Sum</span></div>
+    <div><span class="meta">serif · 38 / 1.1</span><span class="sample" style="font-family:var(--font-serif); font-size:32px; line-height:1.1; letter-spacing:-0.018em;">Section title</span></div>
+    <div><span class="meta">serif · 22 / 1.3</span><span class="sample" style="font-family:var(--font-serif); font-size:20px; font-style:italic; color:var(--fg-2);">Lede or row title</span></div>
+    <div><span class="meta">sans · 15 / 1.55</span><span class="sample" style="font-family:var(--font-sans); font-size:15px;">Body copy and paragraphs read in this family.</span></div>
+    <div><span class="meta">mono · 12 / 1.4</span><span class="sample mono" style="font-size:12px; letter-spacing:0.04em;">META · neetcode · medium · arrays</span></div>
+    <div><span class="meta">mono · 11 upper</span><span class="sample mono upper">SECTION LABEL</span></div>
+  </div>
+
+  <h2>Spacing</h2>
+  <p class="note">An 8 px rhythm. Most layouts use only 4 of these 8 — the rest are exits.</p>
+  <div class="spacing-scale">
+    <div><div class="bar" style="height:4px"></div>4</div>
+    <div><div class="bar" style="height:8px"></div>8</div>
+    <div><div class="bar" style="height:12px"></div>12</div>
+    <div><div class="bar" style="height:16px"></div>16</div>
+    <div><div class="bar" style="height:24px"></div>24</div>
+    <div><div class="bar" style="height:32px"></div>32</div>
+    <div><div class="bar" style="height:48px"></div>48</div>
+    <div><div class="bar" style="height:64px"></div>64</div>
+  </div>
+
+  <h2>Motion &amp; Surfaces</h2>
+  <p class="note">There are no cards. There are no shadows. Containers are made of horizontal rules and indentation. Motion is fast (120 ms) and used only to confirm an action — fades, never bounces.</p>
+</section>
+
+<!-- ─── Today ────────────────────────────────────────── -->
+<section id="today">
+  <span class="num">§ 03 — Today</span>
+  <h1 class="section-title">Today</h1>
+  <p class="section-lede">The home screen. A persistent paste box, the overdue list, the today list, and — when one is selected — a review surface anchored to the bottom. Nothing else.</p>
+
+  <div class="mock" id="today-mock">
+    <div class="topbar">
+      <div class="brand-mark">Recall</div>
+      <div class="mono">2026·05·08 · friday · w19</div>
+    </div>
+
+    <div class="paste">
+      <span class="glyph">›</span>
+      <span class="input">Paste a URL or type a title</span>
+      <span class="hint"><span class="kbd">⏎</span> capture</span>
+    </div>
+
+    <div class="group-h is-overdue">
+      <span>Overdue</span>
+      <span class="count">2</span>
+    </div>
+
+    <div class="row is-overdue">
+      <span class="idx">01</span>
+      <div>
+        <div class="title">Validate Binary Search Tree</div>
+        <div class="meta"><span class="src">neetcode</span><span class="sep">·</span><span class="diff-medium">medium</span><span class="sep">·</span>trees, dfs<span class="sep">·</span>day 7</div>
+      </div>
+      <div class="stage"><span class="day">DAY 7</span><span class="next">3 days late</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+    <div class="row is-overdue">
+      <span class="idx">02</span>
+      <div>
+        <div class="title">Consistent hashing</div>
+        <div class="meta"><span class="src">system-design</span><span class="sep">·</span>distributed, sharding<span class="sep">·</span>day 14</div>
+      </div>
+      <div class="stage"><span class="day">DAY 14</span><span class="next">1 day late</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+
+    <div class="group-h">
+      <span>Today</span>
+      <span class="count">4</span>
+    </div>
+
+    <div class="row is-focus">
+      <span class="idx">03</span>
+      <div>
+        <div class="title">Two Sum</div>
+        <div class="meta"><span class="src">neetcode</span><span class="sep">·</span><span class="diff-easy">easy</span><span class="sep">·</span>arrays, hashmap</div>
+      </div>
+      <div class="stage"><span class="day">DAY 3</span><span class="next">next · may 12</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+    <div class="row">
+      <span class="idx">04</span>
+      <div>
+        <div class="title">Design TinyURL</div>
+        <div class="meta"><span class="src">system-design</span><span class="sep">·</span><span class="diff-medium">medium</span><span class="sep">·</span>cache, sharding</div>
+      </div>
+      <div class="stage"><span class="day">DAY 7</span><span class="next">next · may 15</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+    <div class="row">
+      <span class="idx">05</span>
+      <div>
+        <div class="title">TCP three-way handshake</div>
+        <div class="meta"><span class="src">getcrack</span><span class="sep">·</span>networking, transport</div>
+      </div>
+      <div class="stage"><span class="day">DAY 1</span><span class="next">next · may 11</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+    <div class="row">
+      <span class="idx">06</span>
+      <div>
+        <div class="title">Black-Scholes intuition</div>
+        <div class="meta"><span class="src">getcrack</span><span class="sep">·</span><span class="diff-hard">hard</span><span class="sep">·</span>quant, options</div>
+      </div>
+      <div class="stage"><span class="day">DAY 21</span><span class="next">next · mastered</span></div>
+      <a class="open" href="#">open ↗</a>
+    </div>
+
+    <!-- review surface -->
+    <div class="review-surface">
+      <div class="review-head">
+        <span class="lbl">Reviewing 03 / 06</span>
+        <span class="nav"><span class="kbd">↑</span> <span class="kbd">↓</span> select &nbsp;·&nbsp; <span class="kbd">␣</span> open &nbsp;·&nbsp; <span class="kbd">esc</span> dismiss</span>
+      </div>
+      <h2 class="review-title">Two Sum</h2>
+      <div class="review-meta">neetcode.io/two-sum  ·  learned may 09  ·  3 of 5 stages</div>
+
+      <div class="timeline">
+        <div class="node done"><span class="dot"></span><span class="lbl">DAY 1 · MAY 10</span></div>
+        <div class="node current"><span class="dot"></span><span class="lbl">DAY 3 · TODAY</span></div>
+        <div class="node"><span class="dot"></span><span class="lbl">DAY 7 · MAY 16</span></div>
+        <div class="node"><span class="dot"></span><span class="lbl">DAY 14 · MAY 23</span></div>
+        <div class="node"><span class="dot"></span><span class="lbl">DAY 21 · MAY 30</span></div>
+      </div>
+
+      <div class="review-actions">
+        <button class="btn fail">
+          <div>
+            <span class="word">Failed.</span>
+            <span class="sub">RESETS TO DAY 1 · NEXT MAY 09</span>
+          </div>
+          <span class="key"><span class="kbd">J</span></span>
+        </button>
+        <button class="btn pass">
+          <div>
+            <span class="word">Passed.</span>
+            <span class="sub">ADVANCES TO DAY 7 · NEXT MAY 16</span>
+          </div>
+          <span class="key"><span class="kbd">K</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="caption">FIG 03.A — TODAY (default state, item 03 focused)</div>
+</section>
+
+<!-- ─── Capture ───────────────────────────────────────── -->
+<section id="capture">
+  <span class="num">§ 04 — Capture</span>
+  <h1 class="section-title">Capture</h1>
+  <p class="section-lede">The paste box at the top of Today is the only entry point. It handles four states inline — empty, typing, parsing, and parsed-with-edits. The user never leaves the page.</p>
+
+  <div class="capture-states">
+
+    <div class="cap-row">
+      <div class="state">01 · Empty</div>
+      <div class="body">
+        <div class="paste">
+          <span class="glyph">›</span>
+          <span class="input">Paste a URL or type a title</span>
+          <span class="hint"><span class="kbd">⏎</span> capture</span>
+        </div>
+        <p class="note">Persistent. Always at the top of Today. No focus ring on idle.</p>
+      </div>
+    </div>
+
+    <div class="cap-row">
+      <div class="state">02 · Typing</div>
+      <div class="body">
+        <div class="paste has-value">
+          <span class="glyph" style="color:var(--accent)">›</span>
+          <span class="input">https://neetcode.io/problems/coin-change</span>
+          <span class="hint"><span class="kbd">⏎</span> parse · <span class="kbd">esc</span> clear</span>
+        </div>
+        <p class="note">URL is recognised by hostname; the source badge flips to <span class="mono">neetcode</span> the moment the input is valid.</p>
+      </div>
+    </div>
+
+    <div class="cap-row">
+      <div class="state">03 · Parsing</div>
+      <div class="body">
+        <div class="paste has-value">
+          <span class="glyph mono" style="color:var(--accent)">⠋</span>
+          <span class="input mono" style="color:var(--fg-2)">parsing · pi-rpc · 1.4s</span>
+          <span class="hint"><span class="kbd">esc</span> cancel</span>
+        </div>
+        <p class="note">Spinner is a single rotating Braille glyph, not an animation library. If the agent takes longer than 4 s the row begins to fade — the user can save the draft any time.</p>
+      </div>
+    </div>
+
+    <div class="cap-row">
+      <div class="state">04 · Parsed</div>
+      <div class="body">
+        <div class="parsed-block">
+          <div><span class="k">title</span><span class="v">Coin Change</span></div>
+          <div><span class="k">source</span><span class="v">neetcode</span></div>
+          <div><span class="k">type</span><span class="v">leetcode_problem</span></div>
+          <div><span class="k">difficulty</span><span class="v">medium</span></div>
+          <div><span class="k">categories</span><span class="v">dynamic-programming · arrays</span></div>
+          <div><span class="k">tags</span><span class="v guess">unbounded-knapsack · classic</span></div>
+          <div><span class="k">confidence</span><span class="v mono">0.86</span></div>
+        </div>
+        <p class="note" style="margin-top:14px;">Each value is click-to-edit. Dotted underline = guessed, can be overridden. <span class="kbd">⌘⏎</span> saves. Once saved, the row collapses back into Today and the paste box returns to <em>empty</em>.</p>
+      </div>
+    </div>
+
+    <div class="cap-row">
+      <div class="state">05 · Failed</div>
+      <div class="body">
+        <div class="parsed-block" style="border-left-color: var(--fail)">
+          <div><span class="k">title</span><span class="v">coin-change</span></div>
+          <div><span class="k">source</span><span class="v">neetcode</span></div>
+          <div><span class="k">type</span><span class="v">leetcode_problem</span></div>
+          <div><span class="k">warning</span><span class="v" style="color:var(--fail)">agent timed out — using URL slug</span></div>
+        </div>
+        <p class="note" style="margin-top:14px;">Agent failure never blocks save. The system fills what it can from the URL and tells you what it could not do.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Review ───────────────────────────────────────── -->
+<section id="review">
+  <span class="num">§ 05 — Review</span>
+  <h1 class="section-title">The two-button surface</h1>
+  <p class="section-lede">The most-used view in the product. A title, a 5-node timeline, two buttons. Nothing else demands attention. Keyboard-first: <span class="kbd">J</span> failed, <span class="kbd">K</span> passed, <span class="kbd">␣</span> open the source.</p>
+
+  <h2>Anatomy</h2>
+  <table class="spec-table">
+    <thead><tr><th style="width:140px">Region</th><th style="width:280px">Tokens</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="code">.review-head</td><td class="code">mono · 11 upper · fg-3</td><td>Position in queue, navigation hint.</td></tr>
+      <tr><td class="code">.review-title</td><td class="code">serif · 32 / 1.2 · -0.018em</td><td>The item title. The only large type on the screen.</td></tr>
+      <tr><td class="code">.review-meta</td><td class="code">mono · 12 · fg-2</td><td>URL, learned date, current stage of 5.</td></tr>
+      <tr><td class="code">.timeline</td><td class="code">5 nodes · ruled axis · accent dot for current</td><td>Where you are in the 21-day curve. Always shows the dates.</td></tr>
+      <tr><td class="code">.review-actions</td><td class="code">2-col grid · top &amp; bottom rule · 22 px serif words</td><td>The two decisions. <em>Failed</em> on the left, <em>Passed</em> on the right.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Three timeline shapes</h2>
+  <p class="note">The timeline is the only stage indicator anywhere in the app. It scales from inline-meta size (in the row) to display size (here).</p>
+
+  <div style="margin-top:24px;">
+    <div class="upper muted" style="margin-bottom:8px;">DAY 1 · FIRST REVIEW</div>
+    <div class="timeline center">
+      <div class="node current"><span class="dot"></span><span class="lbl">DAY 1 · TODAY</span></div>
+      <div class="node"><span class="dot"></span><span class="lbl">DAY 3</span></div>
+      <div class="node"><span class="dot"></span><span class="lbl">DAY 7</span></div>
+      <div class="node"><span class="dot"></span><span class="lbl">DAY 14</span></div>
+      <div class="node"><span class="dot"></span><span class="lbl">DAY 21</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="upper muted" style="margin-bottom:8px;">DAY 14 · MIDWAY</div>
+    <div class="timeline center">
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 1</span></div>
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 3</span></div>
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 7</span></div>
+      <div class="node current"><span class="dot"></span><span class="lbl">DAY 14 · TODAY</span></div>
+      <div class="node"><span class="dot"></span><span class="lbl">DAY 21</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="upper muted" style="margin-bottom:8px;">DAY 21 · ABOUT TO MASTER</div>
+    <div class="timeline center">
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 1</span></div>
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 3</span></div>
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 7</span></div>
+      <div class="node done"><span class="dot"></span><span class="lbl">DAY 14</span></div>
+      <div class="node current"><span class="dot"></span><span class="lbl">DAY 21 · MASTER ↗</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Library ──────────────────────────────────────── -->
+<section id="library">
+  <span class="num">§ 06 — Library</span>
+  <h1 class="section-title">Library</h1>
+  <p class="section-lede">A tree, not a table. Items are grouped by source, then by category — so the brain sees the same shape whether it is browsing NeetCode lists or system-design topics. Folders expand. Numbers on the right show <span class="mono">due / total · mastered</span>.</p>
+
+  <div class="filters" style="margin-top:24px;">
+    <div class="group"><span class="label">SOURCE</span><span class="chip on">all</span><span class="chip">neetcode</span><span class="chip">leetcode</span><span class="chip">getcrack</span><span class="chip">system-design</span></div>
+    <div class="group"><span class="label">STATUS</span><span class="chip on">active</span><span class="chip">mastered</span><span class="chip">paused</span></div>
+    <div class="group"><span class="label">SORT</span><span class="chip on">next-review</span><span class="chip">recent</span><span class="chip">title</span></div>
+  </div>
+
+  <div class="tree">
+    <details open>
+      <summary class="node"><span class="branch">▾ </span><span class="name">neetcode</span><span class="stat">42 / 75 · 12 mastered<span class="due">3 due</span></span></summary>
+      <div class="indent-2 node"><span class="branch">├── ▾ </span><span class="name">arrays-and-hashing</span><span class="stat">8 / 9 · 4 mastered</span></div>
+      <div class="indent-3 node"><span class="branch">│   ├── </span><span class="name">two-sum</span><span class="stat">day 3 · next may 12</span></div>
+      <div class="indent-3 node"><span class="branch">│   ├── </span><span class="name">contains-duplicate</span><span class="stat mastered">mastered</span></div>
+      <div class="indent-3 node"><span class="branch">│   ├── </span><span class="name">valid-anagram</span><span class="stat">day 7 · next may 16</span></div>
+      <div class="indent-3 node"><span class="branch">│   └── </span><span class="name dim">+ 5 more</span><span class="stat"></span></div>
+      <div class="indent-2 node"><span class="branch">├── ▸ </span><span class="name">two-pointers</span><span class="stat">5 / 8 · 1 mastered</span></div>
+      <div class="indent-2 node"><span class="branch">├── ▾ </span><span class="name">trees</span><span class="stat">11 / 14 · 2 mastered<span class="due">2 due</span></span></div>
+      <div class="indent-3 node"><span class="branch">│   ├── </span><span class="name">invert-binary-tree</span><span class="stat">day 14 · next may 23</span></div>
+      <div class="indent-3 node"><span class="branch">│   ├── </span><span class="name" style="color:var(--fail)">validate-bst</span><span class="stat" style="color:var(--fail)">day 7 · 3 days late</span></div>
+      <div class="indent-3 node"><span class="branch">│   └── </span><span class="name dim">+ 9 more</span><span class="stat"></span></div>
+      <div class="indent-2 node"><span class="branch">└── ▸ </span><span class="name">graphs</span><span class="stat">3 / 12 · 0 mastered</span></div>
+    </details>
+
+    <details open>
+      <summary class="node"><span class="branch">▾ </span><span class="name">system-design</span><span class="stat">9 / 18 · 2 mastered<span class="due">1 due</span></span></summary>
+      <div class="indent-2 node"><span class="branch">├── </span><span class="name">design-tinyurl</span><span class="stat">day 7 · next may 15</span></div>
+      <div class="indent-2 node"><span class="branch">├── </span><span class="name" style="color:var(--fail)">consistent-hashing</span><span class="stat" style="color:var(--fail)">day 14 · 1 day late</span></div>
+      <div class="indent-2 node"><span class="branch">├── </span><span class="name">design-twitter-feed</span><span class="stat">day 1 · next may 11</span></div>
+      <div class="indent-2 node"><span class="branch">└── </span><span class="name dim">+ 6 more</span><span class="stat"></span></div>
+    </details>
+
+    <details>
+      <summary class="node"><span class="branch">▸ </span><span class="name">getcrack</span><span class="stat">14 / 28 · 5 mastered</span></summary>
+    </details>
+
+    <details>
+      <summary class="node"><span class="branch">▸ </span><span class="name">books · knowledge-blocks</span><span class="stat">3 / 9 · 1 mastered</span></summary>
+    </details>
+  </div>
+
+  <p class="note" style="margin-top:24px;"><span class="kbd">←</span> <span class="kbd">→</span> collapse / expand · <span class="kbd">/</span> filter · <span class="kbd">⏎</span> open node</p>
+</section>
+
+<!-- ─── Detail ───────────────────────────────────────── -->
+<section id="detail">
+  <span class="num">§ 07 — Detail</span>
+  <h1 class="section-title">Item detail</h1>
+  <p class="section-lede">Everything Recall knows about one item. Optional. Most users will never open it. When they do, it must show the whole 21-day arc at a glance.</p>
+
+  <div class="mock">
+    <div class="topbar">
+      <div class="brand-mark">Recall</div>
+      <div class="mono">item · two-sum</div>
+    </div>
+    <div class="detail">
+      <div>
+        <div class="breadcrumb">neetcode › arrays-and-hashing › two-sum</div>
+        <h2 class="t">Two Sum</h2>
+        <div class="mono muted">neetcode.io/problems/two-sum  ·  external_id leet-1</div>
+        <dl>
+          <dt>Type</dt><dd>leetcode_problem</dd>
+          <dt>Difficulty</dt><dd>easy</dd>
+          <dt>Categories</dt><dd>arrays · hashmap</dd>
+          <dt>Tags</dt><dd>classic · interview-warmup</dd>
+          <dt>Status</dt><dd>active</dd>
+          <dt>Learned</dt><dd>2026·05·09 (yesterday)</dd>
+        </dl>
+
+        <div class="upper muted" style="margin-top:32px; margin-bottom:8px;">21-DAY ARC</div>
+        <div class="timeline">
+          <div class="node done"><span class="dot"></span><span class="lbl">DAY 1 · MAY 10</span></div>
+          <div class="node current"><span class="dot"></span><span class="lbl">DAY 3 · TODAY</span></div>
+          <div class="node"><span class="dot"></span><span class="lbl">DAY 7 · MAY 16</span></div>
+          <div class="node"><span class="dot"></span><span class="lbl">DAY 14 · MAY 23</span></div>
+          <div class="node"><span class="dot"></span><span class="lbl">DAY 21 · MAY 30</span></div>
+        </div>
+
+        <div class="upper muted" style="margin-top:32px; margin-bottom:8px;">HISTORY</div>
+        <div class="history">
+          <div class="h-row"><span>2026·05·10</span><span>day 1</span><span class="pass-r">PASS</span><span class="muted">"hashmap = clean"</span></div>
+          <div class="h-row"><span>2026·05·09</span><span>—</span><span class="muted">CAPTURED</span><span class="muted">via paste · agent confidence 0.91</span></div>
+        </div>
+
+        <div class="upper muted" style="margin-top:32px; margin-bottom:8px;">NOTE · ONE LINE</div>
+        <p class="serif" style="font-style:italic; color:var(--fg-2); border-left:1px solid var(--rule); padding-left:14px; max-width:50ch;">"two pointers feels obvious but hashmap is the actual lesson — O(n) one pass."</p>
+
+      </div>
+
+      <div class="next-up">
+        <div>NEXT REVIEW</div>
+        <span class="big">today</span>
+        <div>day 3 of 5</div>
+        <hr class="soft" />
+        <div>AFTER PASS</div>
+        <div class="mono" style="color:var(--fg)">may 16 · day 7</div>
+        <hr class="soft" />
+        <div>AFTER FAIL</div>
+        <div class="mono" style="color:var(--fg)">may 09 · day 1</div>
+        <hr class="soft" />
+        <div>STATUS</div>
+        <div class="mono" style="color:var(--fg)">active</div>
+      </div>
+    </div>
+  </div>
+  <div class="caption">FIG 07.A — DETAIL (active item, mid-arc)</div>
+</section>
+
+<!-- ─── Components ──────────────────────────────────── -->
+<section id="components">
+  <span class="num">§ 08 — Components</span>
+  <h1 class="section-title">Components</h1>
+  <p class="section-lede">A short list. Each component is one purpose, one shape, one spec. If a need arises that does not fit, the answer is to compose existing components — not invent new ones.</p>
+
+  <h2>Buttons</h2>
+  <table class="spec-table">
+    <thead><tr><th style="width:140px">Variant</th><th style="width:240px">Sample</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="code">primary · pass</td>
+        <td class="sample"><span class="serif" style="color:var(--pass); font-size:18px;">Passed.</span></td>
+        <td class="code">serif 22 · color pass · row container with rule top/bottom</td>
+      </tr>
+      <tr>
+        <td class="code">primary · fail</td>
+        <td class="sample"><span class="serif" style="color:var(--fail); font-size:18px;">Failed.</span></td>
+        <td class="code">serif 22 · color fail · row container with rule top/bottom</td>
+      </tr>
+      <tr>
+        <td class="code">link</td>
+        <td class="sample"><a class="link mono" style="font-size:13px; color:var(--fg-2);">open ↗</a></td>
+        <td class="code">mono 12 · fg-2 · 1px rule underline</td>
+      </tr>
+      <tr>
+        <td class="code">chip</td>
+        <td class="sample"><span class="mono" style="border:1px solid var(--rule); padding:3px 8px; font-size:11px; color:var(--fg-2);">neetcode</span></td>
+        <td class="code">mono 11 · fg-2 · 1px outline · 3 / 8 padding</td>
+      </tr>
+      <tr>
+        <td class="code">chip · on</td>
+        <td class="sample"><span class="mono" style="background:var(--fg); color:var(--bg); padding:3px 8px; font-size:11px;">all</span></td>
+        <td class="code">mono 11 · fg fill · bg text</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Inputs</h2>
+  <table class="spec-table">
+    <thead><tr><th style="width:140px">Variant</th><th style="width:240px">Sample</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr><td class="code">paste · idle</td><td class="sample">› paste a URL …</td><td class="code">no border · mono · placeholder fg-3</td></tr>
+      <tr><td class="code">paste · active</td><td class="sample">› https://neetcode.io/…</td><td class="code">no border · mono · text fg · accent caret</td></tr>
+      <tr><td class="code">inline-edit</td><td class="sample"><span style="border-bottom:1px dotted var(--fg-3); color:var(--fg-2);">guessed value</span></td><td class="code">dotted underline = editable, click to type</td></tr>
+    </tbody>
+  </table>
+
+  <h2>List row</h2>
+  <table class="spec-table">
+    <thead><tr><th>Slot</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr><td class="code">.idx</td><td class="code">2-digit mono index · fg-3 · 28 px column · used for kbd jump</td></tr>
+      <tr><td class="code">.title</td><td class="code">serif 17 · fg · -0.005em</td></tr>
+      <tr><td class="code">.meta</td><td class="code">mono 12 · fg-3 · separators · difficulty colour token</td></tr>
+      <tr><td class="code">.stage</td><td class="code">mono 12 · 2-line · DAY n / next date</td></tr>
+      <tr><td class="code">.open</td><td class="code">mono 12 · fg-3 · ↗ glyph</td></tr>
+      <tr><td class="code">focus state</td><td class="code">accent-soft fill · -16px / +16px gutter inset · no border change</td></tr>
+      <tr><td class="code">overdue</td><td class="code">.next colour fail · day count appended ("3 days late")</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Timeline</h2>
+  <table class="spec-table">
+    <thead><tr><th>State</th><th>Dot</th><th>Label</th></tr></thead>
+    <tbody>
+      <tr><td class="code">done</td><td class="code">solid fg fill · fg border</td><td class="code">mono 11 · fg-2</td></tr>
+      <tr><td class="code">current</td><td class="code">accent fill · accent-soft halo (4px)</td><td class="code">mono 11 · fg · "TODAY" suffix</td></tr>
+      <tr><td class="code">future</td><td class="code">bg fill · fg-3 border</td><td class="code">mono 11 · fg-3</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Difficulty &amp; status colour map</h2>
+  <table class="spec-table">
+    <thead><tr><th>Token</th><th>Sample</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td class="code">--pass</td><td class="sample" style="color:var(--pass)">easy · passed · mastered</td><td>Anything resolved positively.</td></tr>
+      <tr><td class="code">--warn</td><td class="sample" style="color:var(--warn)">medium</td><td>Difficulty only. Never used for system messages.</td></tr>
+      <tr><td class="code">--fail</td><td class="sample" style="color:var(--fail)">hard · failed · overdue</td><td>Anything resolved negatively or late.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ─── Keys ──────────────────────────────────────────── -->
+<section id="keys">
+  <span class="num">§ 09 — Keys</span>
+  <h1 class="section-title">Keyboard</h1>
+  <p class="section-lede">Recall is a desktop tool. The mouse is optional. The whole product can be driven from the home row.</p>
+
+  <div class="keymap">
+    <div>
+      <div class="upper muted" style="margin:16px 0 8px;">NAVIGATION</div>
+      <div class="km-row"><span class="keys"><span class="kbd">↑</span> <span class="kbd">↓</span> · <span class="kbd">j</span> <span class="kbd">k</span></span><span class="desc">move selection in list</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">g g</span></span><span class="desc">jump to top of Today</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">G</span></span><span class="desc">jump to last item</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">/</span></span><span class="desc">filter library</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ 1</span> – <span class="kbd">9</span></span><span class="desc">select item by index</span></div>
+
+      <div class="upper muted" style="margin:24px 0 8px;">CAPTURE</div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ N</span></span><span class="desc">focus paste box</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⏎</span></span><span class="desc">begin parse</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ ⏎</span></span><span class="desc">save parsed item</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">esc</span></span><span class="desc">cancel parse / clear</span></div>
+    </div>
+    <div>
+      <div class="upper muted" style="margin:16px 0 8px;">REVIEW</div>
+      <div class="km-row"><span class="keys"><span class="kbd">␣</span></span><span class="desc">open source link</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">J</span> · <span class="kbd">←</span></span><span class="desc">mark Failed (resets to day 1)</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">K</span> · <span class="kbd">→</span></span><span class="desc">mark Passed (advances stage)</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">.</span></span><span class="desc">skip (review tomorrow)</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">n</span></span><span class="desc">add a one-line note inline</span></div>
+
+      <div class="upper muted" style="margin:24px 0 8px;">VIEWS</div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ 0</span></span><span class="desc">Today</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ L</span></span><span class="desc">Library</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ ,</span></span><span class="desc">Settings</span></div>
+      <div class="km-row"><span class="keys"><span class="kbd">⌘ K</span></span><span class="desc">command palette (v1.1)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Handoff ───────────────────────────────────────── -->
+<section id="handoff">
+  <span class="num">§ 10 — Handoff</span>
+  <h1 class="section-title">Notes for the agent</h1>
+  <p class="section-lede">A short brief for whoever — or whatever — is going to build this. Phrased as constraints, not features.</p>
+
+  <div class="handoff">
+    <h3>Stack</h3>
+    <ul>
+      <li>Tauri shell · React + TypeScript · Tailwind (token map below) · SQLite</li>
+      <li>Pi RPC ingestion behind <code>AgentIngestionService</code> interface · noop fallback always present</li>
+      <li>State: a single <code>useTodayQueue()</code> hook over <code>LearningItemRepository</code>; no global store</li>
+    </ul>
+
+    <h3>Token map → Tailwind</h3>
+    <ul>
+      <li>colors.bg / bg-2 / fg / fg-2 / fg-3 / accent / pass / fail / warn — see § 02</li>
+      <li>fontFamily.serif / sans / mono — set defaults in <code>:root</code>; switchable via <code>data-typo</code> attribute</li>
+      <li>fontSize: display 56 · h1 38 · h2 22 · body 15 · meta 12 · micro 11</li>
+      <li>spacing: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 only</li>
+      <li>radii: 0 · 2 (kbd chips only). No other rounded surfaces.</li>
+      <li>shadows: none</li>
+    </ul>
+
+    <h3>Hard rules</h3>
+    <ul>
+      <li>No cards. Containers are made of horizontal rules and indentation.</li>
+      <li>No emoji, no icons except <code>↗ ⏎ › ▾ ▸ ├ └ ─</code> in monospace.</li>
+      <li>No colour fills on surfaces. Accent appears only as small dots, soft halos, and the dotted edit underline.</li>
+      <li>Difficulty colour is informational; never decorative. <code>--warn</code> is reserved for medium and unused elsewhere.</li>
+      <li>The home screen never scrolls past the review surface — if it would, the list above shrinks first.</li>
+    </ul>
+
+    <h3>What to build first</h3>
+    <ul>
+      <li>1. <code>ReviewScheduler</code> + tests — pass advances, fail resets, day-21 → mastered.</li>
+      <li>2. SQLite repo + <code>useTodayQueue()</code>.</li>
+      <li>3. Today screen with the focus row and review surface — keyboard before mouse.</li>
+      <li>4. Paste box · noop ingestion → save raw → manually edit.</li>
+      <li>5. Pi RPC ingestion service · prompt template from spec § 9.</li>
+      <li>6. Library tree · filters · detail page.</li>
+      <li>7. JSON import / export. Settings shell.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ─── Tweaks ───────────────────────────────────────── -->
+<div class="tweaks" id="tweaks">
+  <div class="tw-head"><span>Tweaks</span><button class="tw-close" id="twClose" aria-label="close">×</button></div>
+  <div class="tw-section">
+    <div class="tw-label">Palette</div>
+    <div class="tw-row" data-tw="palette">
+      <button class="tw-opt on" data-v="paper">Paper</button>
+      <button class="tw-opt" data-v="frost">Frost</button>
+      <button class="tw-opt" data-v="ink">Ink</button>
+    </div>
+  </div>
+  <div class="tw-section">
+    <div class="tw-label">Typography</div>
+    <div class="tw-row" data-tw="typo">
+      <button class="tw-opt on" data-v="editorial">Editorial</button>
+      <button class="tw-opt" data-v="terminal">Terminal</button>
+      <button class="tw-opt" data-v="manuscript">Serif</button>
+    </div>
+  </div>
+  <div class="tw-section">
+    <div class="tw-label">Mode</div>
+    <div class="tw-row" data-tw="dark">
+      <button class="tw-opt on" data-v="false">Light</button>
+      <button class="tw-opt" data-v="true">Dark</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TWEAKS = /*EDITMODE-BEGIN*/{
+    "palette": "paper",
+    "typo": "terminal",
+    "dark": "true"
+  }/*EDITMODE-END*/;
+  const root = document.documentElement;
+  const panel = document.getElementById("tweaks");
+
+  function apply() {
+    root.setAttribute("data-palette", TWEAKS.palette);
+    root.setAttribute("data-typo", TWEAKS.typo);
+    root.setAttribute("data-dark", TWEAKS.dark);
+    // refresh hex labels
+    const styles = getComputedStyle(root);
+    const m = {
+      "hex-bg": "--bg",
+      "hex-bg2": "--bg-2",
+      "hex-fg": "--fg",
+      "hex-fg2": "--fg-2",
+      "hex-fg3": "--fg-3",
+      "hex-accent": "--accent",
+      "hex-pass": "--pass",
+      "hex-fail": "--fail"
+    };
+    Object.entries(m).forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = styles.getPropertyValue(v).trim().toLowerCase();
+    });
+  }
+  apply();
+
+  panel.querySelectorAll(".tw-row").forEach((row) => {
+    const key = row.getAttribute("data-tw");
+    row.querySelectorAll(".tw-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        row.querySelectorAll(".tw-opt").forEach((b) => b.classList.remove("on"));
+        btn.classList.add("on");
+        const v = btn.getAttribute("data-v");
+        TWEAKS[key] = v;
+        apply();
+        try {
+          window.parent.postMessage({ type: "__edit_mode_set_keys", edits: { [key]: v } }, "*");
+        } catch (e) {}
+      });
+    });
+    // mark current default
+    const cur = TWEAKS[key];
+    row.querySelectorAll(".tw-opt").forEach((b) => {
+      b.classList.toggle("on", b.getAttribute("data-v") === cur);
+    });
+  });
+
+  // tweaks toolbar contract
+  window.addEventListener("message", (ev) => {
+    const d = ev.data || {};
+    if (d.type === "__activate_edit_mode") panel.classList.add("open");
+    if (d.type === "__deactivate_edit_mode") panel.classList.remove("open");
+  });
+  document.getElementById("twClose").addEventListener("click", () => {
+    panel.classList.remove("open");
+    try { window.parent.postMessage({ type: "__edit_mode_dismissed" }, "*"); } catch (e) {}
+  });
+  // announce after listener is live
+  try { window.parent.postMessage({ type: "__edit_mode_available" }, "*"); } catch (e) {}
+
+  // tiny demo: J/K keys highlight the review buttons momentarily
+  document.addEventListener("keydown", (e) => {
+    let target = null;
+    if (e.key === "j" || e.key === "J") target = document.querySelector(".review-actions .btn.fail");
+    if (e.key === "k" || e.key === "K") target = document.querySelector(".review-actions .btn.pass");
+    if (target) {
+      target.style.background = "var(--accent-soft)";
+      setTimeout(() => { target.style.background = ""; }, 200);
+    }
+  });
+})();
+</script>
+</body>
+</html>
